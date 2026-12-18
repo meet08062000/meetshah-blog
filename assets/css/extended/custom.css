@@ -311,12 +311,12 @@
 
 /* Homepage curated "Best of Meet Shah" section */
 .home-info {
-  min-height: 200px;
-  margin-bottom: 28px;
+  min-height: 150px;
+  margin: 16px 0 22px;
 }
 
 .best-of-section {
-  margin: 0 0 36px;
+  margin: 28px 0 36px;
 }
 
 .best-of-header {

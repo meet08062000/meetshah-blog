@@ -13,6 +13,8 @@
 </article>
 {{- end -}}
 
+{{- partial "engage_card.html" . -}}
+
 {{- with site.Params.bestOf }}
   {{- if and .enable .posts }}
   <section class="best-of-section" aria-label="{{ .title | default "Best of Meet Shah" }}">
