@@ -11,6 +11,10 @@ enableRobotsTXT: true
 
 menu:
   main:
+    - identifier: start-here
+      name: Start Here
+      url: /start-here/
+      weight: 5
     - identifier: categories
       name: Categories
       url: /categories/
@@ -65,6 +69,21 @@ params:
   homeInfoParams:
     Title: "Hello Stranger"
     Content: Welcome to my blog!
+  bestOf:
+    enable: true
+    title: "Best of Meet Shah"
+    startHereUrl: "/start-here/"
+    posts:
+      - path: "/posts/abstractions/"
+        note: "Why we argue past each other at different layers of the same idea"
+      - path: "/posts/the-equal-and-opposite-reaction/"
+        note: "Separating external discomfort from internal negative emotion"
+      - path: "/posts/the-ego-of-the-humble/"
+        note: "How humility quietly turns into a disguise for ego"
+      - path: "/posts/the-human-need-for-an-enemy/"
+        note: "Why defining 'us' requires a 'them'—from childhood concepts to politics"
+      - path: "/posts/what-should-be-the-goal/"
+        note: "Keeping score vs. caring about the shared outcome in relationships"
   socialIcons:
     - name: instagram
       url: "https://www.instagram.com/meetshah_blog/"

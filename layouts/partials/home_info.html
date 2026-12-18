@@ -1,0 +1,46 @@
+{{- with site.Params.homeInfoParams }}
+<article class="first-entry home-info">
+    <header class="entry-header">
+        <h1>{{ .Title | markdownify }}</h1>
+    </header>
+    <div class="entry-content md-content">
+        {{ $opts := dict "display" "block" }}
+        {{ .Content | $.Page.RenderString $opts }}
+    </div>
+    <footer class="entry-footer">
+        {{ partial "social_icons.html" (dict "align" site.Params.homeInfoParams.AlignSocialIconsTo) }}
+    </footer>
+</article>
+{{- end -}}
+
+{{- with site.Params.bestOf }}
+  {{- if and .enable .posts }}
+  <section class="best-of-section" aria-label="{{ .title | default "Best of Meet Shah" }}">
+    <div class="best-of-header">
+      <h2 class="best-of-heading">{{ .title | default "Best of Meet Shah" }}</h2>
+      {{- with .startHereUrl }}
+      <a class="best-of-all" href="{{ . }}">Start here &rarr;</a>
+      {{- end }}
+    </div>
+    <ul class="best-of-list">
+      {{- range .posts }}
+        {{- $note := .note }}
+        {{- with site.GetPage .path }}
+        <li>
+          <a class="best-of-row" href="{{ .Permalink }}">
+            <div class="best-of-main">
+              <span class="best-of-title">{{ .Title }}</span>
+              {{- with $note }}
+              <span class="best-of-note">{{ . }}</span>
+              {{- end }}
+            </div>
+            <span class="best-of-meta">{{ .ReadingTime }} min read</span>
+          </a>
+        </li>
+        {{- end }}
+      {{- end }}
+    </ul>
+  </section>
+  <h2 class="home-latest-heading">Latest</h2>
+  {{- end }}
+{{- end -}}

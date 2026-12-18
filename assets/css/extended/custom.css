@@ -308,3 +308,94 @@
   font-size: 0.88rem;
   color: var(--secondary);
 }
+
+/* Homepage curated "Best of Meet Shah" section */
+.home-info {
+  min-height: 200px;
+  margin-bottom: 28px;
+}
+
+.best-of-section {
+  margin: 0 0 36px;
+}
+
+.best-of-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.best-of-heading,
+.home-latest-heading {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.home-latest-heading {
+  margin-bottom: 14px;
+}
+
+.best-of-all {
+  font-size: 0.84rem;
+  color: var(--secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.best-of-all:hover {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.best-of-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.best-of-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+}
+
+.best-of-row:hover .best-of-title {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+
+.best-of-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.best-of-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.best-of-note {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.best-of-meta {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  white-space: nowrap;
+}
