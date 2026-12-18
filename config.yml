@@ -47,6 +47,18 @@ outputs:
     - RSS
     - JSON # is necessary
 
+related:
+  includeNewer: true
+  threshold: 50
+  toLower: true
+  indices:
+    - name: tags
+      weight: 80
+    - name: categories
+      weight: 60
+    - name: date
+      weight: 10
+
 params:
   description: "This is my blog where I write all the random thoughts I have!"
   defaultTheme: "dark"
@@ -56,20 +68,47 @@ params:
   socialIcons:
     - name: instagram
       url: "https://www.instagram.com/meetshah_blog/"
-    - name: twitter
-      url: "https://twitter.com/meetshah_net"
+    - name: x
+      url: "https://x.com/meetshah_net"
     - name: linkedin
       url: "https://www.linkedin.com/in/meet-shah-3762011a0/"
+    - name: buymeacoffee
+      url: "https://buymeacoffee.com/meetpshah"
+    - name: rss
+      url: "/index.xml"
+  footer:
+    text: '<a href="/privacy/">Privacy Policy</a>'
   ShowBreadCrumbs: true
   ShowReadingTime: true
   ShowShareButtons: true
   ShowWordCount: true
-  ShowPostNavLinks: false
+  ShowPostNavLinks: true
   ShowCodeCopyButtons: true
   comments: true
   showtoc: true
   tocopen: true
-  utteranc:
+  newsletter:
     enable: true
+    title: "Get new essays in your inbox"
+    description: "I write roughly once a month on psychology, society, and everyday thinking. Subscribe so you don't miss the next one."
+    substackUrl: "https://meetpshah.substack.com" # Set your Substack URL here once created, e.g. "https://meetshah.substack.com"
+    email: "meet@meetshah.net"
+    showRss: true
+  support:
+    enable: true
+    buyMeACoffeeUrl: "https://buymeacoffee.com/meetpshah"
+    booksUrl: "/about/#books-i-likei-am-reading-currently-affiliate-links"
+  readNext:
+    enable: true
+    limit: 3
+  directReply:
+    enable: true
+    email: "meet@meetshah.net"
+    xUrl: "https://x.com/meetshah_net"
+  nativeComments:
+    enable: true
+    endpoint: "/api/comments"
+  utteranc:
+    enable: false
     repo: "meet08062000/meetshah-blog"
     issueTerm: "pathname"

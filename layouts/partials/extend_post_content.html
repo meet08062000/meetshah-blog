@@ -1,0 +1,102 @@
+{{- if (eq .Section "posts") -}}
+  {{- with site.Params.newsletter -}}
+    {{- if .enable -}}
+    <section class="post-engage-card post-newsletter" aria-label="Newsletter signup">
+      <div class="engage-copy">
+        <h2 class="engage-title">{{ .title | default "Get new essays in your inbox" }}</h2>
+        {{- with .description -}}
+        <p class="engage-desc">{{ . }}</p>
+        {{- end -}}
+      </div>
+      <div class="engage-actions">
+        {{- if .substackUrl -}}
+        <a class="engage-btn engage-btn-primary" href="{{ strings.TrimRight "/" .substackUrl }}/subscribe" target="_blank" rel="noopener noreferrer">
+          Subscribe on Substack
+        </a>
+        {{- else if .email -}}
+        <a class="engage-btn engage-btn-primary" href="mailto:{{ .email }}?subject={{ "Subscribe to Meet Shah's blog" | urlquery }}&body={{ "Hi Meet, please add me to your email list for new essays." | urlquery }}">
+          Subscribe via Email
+        </a>
+        {{- end -}}
+        {{- if .showRss -}}
+        <a class="engage-btn engage-btn-secondary" href="{{ "index.xml" | absURL }}">RSS Feed</a>
+        {{- end -}}
+      </div>
+    </section>
+    {{- end -}}
+  {{- end -}}
+
+  {{- with site.Params.support -}}
+    {{- if .enable -}}
+    <aside class="post-support" aria-label="Support the blog">
+      <span>Enjoyed this essay?</span>
+      {{- with .buyMeACoffeeUrl -}}
+      <a href="{{ . }}" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+      {{- end -}}
+      {{- if and .buyMeACoffeeUrl .booksUrl -}}
+      <span class="support-sep" aria-hidden="true">·</span>
+      {{- end -}}
+      {{- with .booksUrl -}}
+      <a href="{{ . }}">Books I recommend</a>
+      {{- end -}}
+    </aside>
+    {{- end -}}
+  {{- end -}}
+
+  {{- with site.Params.readNext -}}
+    {{- if .enable -}}
+      {{- $limit := .limit | default 3 -}}
+      {{- $picked := slice -}}
+      {{- $seen := slice $.RelPermalink -}}
+
+      {{- with $.Params.readNext -}}
+        {{- range . -}}
+          {{- if lt (len $picked) $limit -}}
+            {{- with site.GetPage . -}}
+              {{- if not (in $seen .RelPermalink) -}}
+                {{- $picked = $picked | append . -}}
+                {{- $seen = $seen | append .RelPermalink -}}
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- $related := where (site.RegularPages.Related $) "Section" "posts" -}}
+      {{- range $related -}}
+        {{- if lt (len $picked) $limit -}}
+          {{- if not (in $seen .RelPermalink) -}}
+            {{- $picked = $picked | append . -}}
+            {{- $seen = $seen | append .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if lt (len $picked) $limit -}}
+        {{- $fallback := where site.RegularPages "Section" "posts" -}}
+        {{- range $fallback -}}
+          {{- if lt (len $picked) $limit -}}
+            {{- if not (in $seen .RelPermalink) -}}
+              {{- $picked = $picked | append . -}}
+              {{- $seen = $seen | append .RelPermalink -}}
+            {{- end -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if gt (len $picked) 0 -}}
+      <section class="post-read-next" aria-label="Read next">
+        <h2 class="read-next-heading">If you enjoyed this, read next</h2>
+        <div class="read-next-grid">
+          {{- range $picked -}}
+          <a class="read-next-card" href="{{ .Permalink }}">
+            <span class="read-next-title">{{ .Title }}</span>
+            <span class="read-next-meta">{{ .Date.Format "Jan 2, 2006" }} · {{ .ReadingTime }} min read</span>
+          </a>
+          {{- end -}}
+        </div>
+      </section>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

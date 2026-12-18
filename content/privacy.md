@@ -5,13 +5,16 @@ url: "/privacy/"
 summary: privacy
 showReadingTime: false
 noComment: true
+comments: false
 showWordCount: false
 ---
 
-This website was created with the static site generator [Hugo](https://gohugo.io) using the [PaperMod](https://github.com/adityatelange/hugo-PaperMod) theme and is hosted on [Cloudflare](https://www.cloudflare.com/).
+This website was created with the static site generator [Hugo](https://gohugo.io) using the [PaperMod](https://github.com/adityatelange/hugo-PaperMod) theme and is hosted on [Cloudflare Pages](https://pages.cloudflare.com/).
 
-Additionally, this website uses [utterances](https://utteranc.es/) for comments. giscus uses cookies: Please see [utterances' Privacy Policy](https://github.com/utterance/utterances/blob/master/PRIVACY-POLICY.md) for more information.
+This site uses [Google Analytics](https://analytics.google.com/) to understand overall readership trends. No display ads or ad networks are used on this site.
 
-Lastly, this site remembers your theme preference (light or dark) in a cookie.
+For reader discussions, comments submitted through the comment form (your entered display name, comment text, and submission timestamp) are stored in a [Cloudflare D1](https://developers.cloudflare.com/d1/) database hosted on Cloudflare. No account login or email address is required to comment.
 
-It is possible that Hugo, PaperMod, and Netlify collect information in ways that I am not aware of. Apart from the information described here and data collection I am not aware of, no other information is collected, stored, or evaluated.
+Lastly, this site stores your theme preference (light or dark) in your browser's `localStorage`.
+
+It is possible that Hugo, PaperMod, and Cloudflare collect technical metadata in ways outside my direct control. Apart from the services described here, no personal information is intentionally collected, stored, or sold.

@@ -4,6 +4,7 @@ layout: "about"
 url: "/about/"
 summary: about
 noComment: true
+comments: false
 showReadingTime: false
 showWordCount: false
 ShowToc: false

@@ -1,39 +1,269 @@
-{{ if .Site.Params.utteranc.enable }}
+{{- if and (not .Params.noComment) (.Param "comments") -}}
+  {{- with site.Params.directReply -}}
+    {{- if .enable -}}
+    <section class="post-reply-card" aria-label="Reply to this essay">
+      <h2 class="engage-title">Have a thought or disagree?</h2>
+      <p class="engage-desc">You don't need an account to continue the conversation—send a direct reply and I'll read it.</p>
+      <div class="engage-actions">
+        {{- with .email -}}
+        <a class="engage-btn engage-btn-primary" href="mailto:{{ . }}?subject={{ printf "Re: %s" $.Title | urlquery }}">
+          Reply via Email
+        </a>
+        {{- end -}}
+        {{- with .xUrl -}}
+        <a class="engage-btn engage-btn-secondary" href="{{ . }}" target="_blank" rel="noopener noreferrer">
+          Reply on X
+        </a>
+        {{- end -}}
+      </div>
+    </section>
+    {{- end -}}
+  {{- end -}}
 
-<div class="comments">
-    <script>
-        // load utteranc comment
-        var getTheme = localStorage.getItem("pref-theme");
-        getTheme = getTheme == null ? '{{$.Site.Params.defaultTheme}}' : getTheme;
+  {{- $useNative := site.Params.nativeComments.enable -}}
+  {{- $useUtterances := and (not $useNative) site.Params.utteranc.enable -}}
 
-        let theme = getTheme === 'dark' ? 'github-dark' : 'github-light';
-        let s = document.createElement('script');
-        s.src = 'https://utteranc.es/client.js';
-        s.setAttribute('repo', '{{ .Site.Params.utteranc.repo }}');
-        s.setAttribute('issue-term', '{{ .Site.Params.utteranc.issueTerm }}');
-        s.setAttribute('theme', theme);
-        s.setAttribute('crossorigin', 'anonymous');
-        s.setAttribute('async', '');
-        document.querySelector('div.comments').innerHTML = '';
-        document.querySelector('div.comments').appendChild(s);
+  {{- if $useNative -}}
+  <section class="comments native-comments" id="native-comments"
+    data-endpoint="{{ site.Params.nativeComments.endpoint | default "/api/comments" }}"
+    data-slug="{{ .RelPermalink }}"
+    aria-label="Public comments">
+    <h2 class="comments-title" id="native-comments-title">Comments</h2>
 
-        // auto swith utteranc theme by body class change
-        const mutationObserver = new MutationObserver((mutationsList, observer) => {
-            mutationsList.forEach(mutation => {
-                if (mutation.attributeName === "class") {
-                    if (document.querySelector('.utterances-frame')) {
-                        const theme = mutation.target.classList.contains("dark") ? 'github-dark' : 'github-light'
-                        const message = {
-                            type: 'set-theme',
-                            theme: theme
-                        };
-                        const iframe = document.querySelector('.utterances-frame');
-                        iframe.contentWindow.postMessage(message, 'https://utteranc.es');
-                    }
-                }
-            })
+    <form class="comment-form" id="native-comment-form">
+      <div class="comment-hp" aria-hidden="true">
+        <label for="comment-website">Website</label>
+        <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <div class="comment-field">
+        <label class="comment-label" for="comment-author">Name</label>
+        <input class="comment-input" id="comment-author" name="name" type="text" required maxlength="80" placeholder="Your name">
+      </div>
+      <div class="comment-field">
+        <label class="comment-label" for="comment-body">Comment</label>
+        <textarea class="comment-textarea" id="comment-body" name="body" required minlength="2" maxlength="3000" rows="4" placeholder="Share a thought (no account needed)..."></textarea>
+      </div>
+      <div class="comment-form-footer">
+        <button class="engage-btn engage-btn-primary" id="comment-submit" type="submit">Post Comment</button>
+        <span class="comment-status" id="comment-status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <div class="comment-list" id="native-comments-list">
+      <p class="comment-empty">Loading comments...</p>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var root = document.getElementById("native-comments");
+      if (!root) return;
+
+      var endpoint = root.getAttribute("data-endpoint") || "/api/comments";
+      var slug = root.getAttribute("data-slug") || window.location.pathname;
+      var loadedAt = Date.now();
+
+      var titleEl = document.getElementById("native-comments-title");
+      var form = document.getElementById("native-comment-form");
+      var nameInput = document.getElementById("comment-author");
+      var bodyInput = document.getElementById("comment-body");
+      var honeypotInput = document.getElementById("comment-website");
+      var submitBtn = document.getElementById("comment-submit");
+      var statusEl = document.getElementById("comment-status");
+      var listEl = document.getElementById("native-comments-list");
+
+      function formatDate(raw) {
+        if (!raw) return "";
+        var normalized = raw.indexOf("T") !== -1 ? raw : raw.replace(" ", "T") + "Z";
+        var d = new Date(normalized);
+        if (isNaN(d.getTime())) return raw;
+        return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      }
+
+      function createCommentNode(item) {
+        var article = document.createElement("article");
+        article.className = "comment-item";
+
+        var meta = document.createElement("div");
+        meta.className = "comment-item-meta";
+
+        var author = document.createElement("strong");
+        author.className = "comment-item-author";
+        author.textContent = item.author_name || "Anonymous";
+
+        var date = document.createElement("time");
+        date.className = "comment-item-date";
+        date.textContent = formatDate(item.created_at);
+
+        meta.appendChild(author);
+        if (date.textContent) {
+          meta.appendChild(date);
+        }
+
+        var body = document.createElement("p");
+        body.className = "comment-item-body";
+        body.textContent = item.body || "";
+
+        article.appendChild(meta);
+        article.appendChild(body);
+        return article;
+      }
+
+      function renderComments(items) {
+        listEl.textContent = "";
+        titleEl.textContent = items.length > 0 ? "Comments (" + items.length + ")" : "Comments";
+
+        if (items.length === 0) {
+          var empty = document.createElement("p");
+          empty.className = "comment-empty";
+          empty.textContent = "No comments yet. Be the first to share a thought.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        for (var i = 0; i < items.length; i++) {
+          listEl.appendChild(createCommentNode(items[i]));
+        }
+      }
+
+      function showUnavailable() {
+        form.hidden = true;
+        listEl.textContent = "";
+        var msg = document.createElement("p");
+        msg.className = "comment-empty";
+        msg.textContent = "Public comments aren't enabled in this environment yet—please use Reply via Email or X above.";
+        listEl.appendChild(msg);
+      }
+
+      var commentsState = [];
+
+      fetch(endpoint + "?slug=" + encodeURIComponent(slug), {
+        headers: { "Accept": "application/json" }
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("unavailable");
+          return res.json();
+        })
+        .then(function (data) {
+          if (!data || data.configured === false) {
+            showUnavailable();
+            return;
+          }
+          commentsState = Array.isArray(data.comments) ? data.comments : [];
+          renderComments(commentsState);
+        })
+        .catch(function () {
+          showUnavailable();
         });
-        mutationObserver.observe(document.body, { attributes: true });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        statusEl.textContent = "";
+        statusEl.className = "comment-status";
+
+        var name = nameInput.value.trim();
+        var body = bodyInput.value.trim();
+        if (!name || body.length < 2) {
+          statusEl.textContent = "Please enter your name and a comment.";
+          statusEl.classList.add("comment-status-error");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Posting...";
+
+        fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            slug: slug,
+            name: name,
+            body: body,
+            website: honeypotInput.value,
+            loadedAt: loadedAt
+          })
+        })
+          .then(function (res) {
+            return res.json().then(function (data) {
+              return { ok: res.ok, data: data };
+            });
+          })
+          .then(function (result) {
+            if (!result.ok) {
+              throw new Error((result.data && result.data.error) || "Could not post comment.");
+            }
+            bodyInput.value = "";
+            if (result.data && result.data.pending) {
+              statusEl.textContent = "Thanks! Your comment is awaiting moderation.";
+            } else {
+              statusEl.textContent = "Comment posted.";
+              if (result.data && result.data.comment) {
+                commentsState.unshift(result.data.comment);
+                renderComments(commentsState);
+              }
+            }
+            statusEl.classList.add("comment-status-ok");
+          })
+          .catch(function (err) {
+            statusEl.textContent = err.message || "Could not post comment. Please try again.";
+            statusEl.classList.add("comment-status-error");
+          })
+          .finally(function () {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Post Comment";
+          });
+      });
+    })();
+  </script>
+  {{- else if $useUtterances -}}
+  <div class="comments">
+    <p class="comments-heading">Or leave a public comment below (GitHub account required):</p>
+    <div id="utterances_thread"></div>
+    <script>
+      (function () {
+        var container = document.getElementById("utterances_thread");
+        if (!container) return;
+
+        function getActiveTheme() {
+          var attr = document.documentElement.dataset.theme;
+          if (attr === "light" || attr === "dark") return attr;
+          var saved = localStorage.getItem("pref-theme");
+          if (saved === "light" || saved === "dark") return saved;
+          return "{{ site.Params.defaultTheme | default "dark" }}" === "light" ? "light" : "dark";
+        }
+
+        function toUtterancesTheme(theme) {
+          return theme === "dark" ? "github-dark" : "github-light";
+        }
+
+        var s = document.createElement("script");
+        s.src = "https://utteranc.es/client.js";
+        s.setAttribute("repo", "{{ site.Params.utteranc.repo }}");
+        s.setAttribute("issue-term", "{{ site.Params.utteranc.issueTerm }}");
+        s.setAttribute("theme", toUtterancesTheme(getActiveTheme()));
+        s.setAttribute("crossorigin", "anonymous");
+        s.async = true;
+        container.appendChild(s);
+
+        var observer = new MutationObserver(function (mutations) {
+          for (var i = 0; i < mutations.length; i++) {
+            if (mutations[i].attributeName === "data-theme") {
+              var iframe = container.querySelector(".utterances-frame");
+              if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.postMessage(
+                  { type: "set-theme", theme: toUtterancesTheme(getActiveTheme()) },
+                  "https://utteranc.es"
+                );
+              }
+            }
+          }
+        });
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"]
+        });
+      })();
     </script>
-</div>
-{{ end }}
+  </div>
+  {{- end -}}
+{{- end -}}
