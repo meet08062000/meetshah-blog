@@ -82,7 +82,7 @@ params:
   ShowReadingTime: true
   ShowShareButtons: true
   ShowWordCount: true
-  ShowPostNavLinks: true
+  ShowPostNavLinks: false
   ShowCodeCopyButtons: true
   comments: true
   showtoc: true

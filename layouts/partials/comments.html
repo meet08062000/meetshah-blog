@@ -1,57 +1,39 @@
 {{- if and (not .Params.noComment) (.Param "comments") -}}
-  {{- with site.Params.directReply -}}
-    {{- if .enable -}}
-    <section class="post-reply-card" aria-label="Reply to this essay">
-      <h2 class="engage-title">Have a thought or disagree?</h2>
-      <p class="engage-desc">You don't need an account to continue the conversation—send a direct reply and I'll read it.</p>
-      <div class="engage-actions">
-        {{- with .email -}}
-        <a class="engage-btn engage-btn-primary" href="mailto:{{ . }}?subject={{ printf "Re: %s" $.Title | urlquery }}">
-          Reply via Email
-        </a>
-        {{- end -}}
-        {{- with .xUrl -}}
-        <a class="engage-btn engage-btn-secondary" href="{{ . }}" target="_blank" rel="noopener noreferrer">
-          Reply on X
-        </a>
-        {{- end -}}
-      </div>
-    </section>
-    {{- end -}}
-  {{- end -}}
-
   {{- $useNative := site.Params.nativeComments.enable -}}
   {{- $useUtterances := and (not $useNative) site.Params.utteranc.enable -}}
+  {{- $direct := site.Params.directReply -}}
 
   {{- if $useNative -}}
   <section class="comments native-comments" id="native-comments"
     data-endpoint="{{ site.Params.nativeComments.endpoint | default "/api/comments" }}"
     data-slug="{{ .RelPermalink }}"
-    aria-label="Public comments">
-    <h2 class="comments-title" id="native-comments-title">Comments</h2>
+    aria-label="Discussion">
+    <div class="comments-header">
+      <h2 class="comments-title" id="native-comments-title">Comments</h2>
+      {{- if and $direct $direct.enable -}}
+      <p class="comments-direct">
+        Prefer a private reply?
+        {{- with $direct.email }} <a href="mailto:{{ . }}?subject={{ printf "Re: %s" $.Title | urlquery }}">Email me</a>{{ end -}}
+        {{- if and $direct.email $direct.xUrl }} · {{ end -}}
+        {{- with $direct.xUrl }}<a href="{{ . }}" target="_blank" rel="noopener noreferrer">Reply on X</a>{{ end -}}
+      </p>
+      {{- end -}}
+    </div>
+
+    <div class="comment-list" id="native-comments-list" hidden></div>
 
     <form class="comment-form" id="native-comment-form">
       <div class="comment-hp" aria-hidden="true">
         <label for="comment-website">Website</label>
         <input id="comment-website" name="website" type="text" tabindex="-1" autocomplete="off">
       </div>
-      <div class="comment-field">
-        <label class="comment-label" for="comment-author">Name</label>
-        <input class="comment-input" id="comment-author" name="name" type="text" required maxlength="80" placeholder="Your name">
-      </div>
-      <div class="comment-field">
-        <label class="comment-label" for="comment-body">Comment</label>
-        <textarea class="comment-textarea" id="comment-body" name="body" required minlength="2" maxlength="3000" rows="4" placeholder="Share a thought (no account needed)..."></textarea>
-      </div>
+      <textarea class="comment-textarea" id="comment-body" name="body" required minlength="2" maxlength="3000" rows="3" placeholder="Share a thought (no account needed)..." aria-label="Comment"></textarea>
       <div class="comment-form-footer">
-        <button class="engage-btn engage-btn-primary" id="comment-submit" type="submit">Post Comment</button>
-        <span class="comment-status" id="comment-status" role="status" aria-live="polite"></span>
+        <input class="comment-input" id="comment-author" name="name" type="text" required maxlength="80" placeholder="Your name" aria-label="Your name">
+        <button class="engage-btn engage-btn-primary" id="comment-submit" type="submit">Post comment</button>
       </div>
+      <span class="comment-status" id="comment-status" role="status" aria-live="polite" hidden></span>
     </form>
-
-    <div class="comment-list" id="native-comments-list">
-      <p class="comment-empty">Loading comments...</p>
-    </div>
   </section>
 
   <script>
@@ -114,24 +96,29 @@
         titleEl.textContent = items.length > 0 ? "Comments (" + items.length + ")" : "Comments";
 
         if (items.length === 0) {
-          var empty = document.createElement("p");
-          empty.className = "comment-empty";
-          empty.textContent = "No comments yet. Be the first to share a thought.";
-          listEl.appendChild(empty);
+          listEl.hidden = true;
           return;
         }
 
+        listEl.hidden = false;
         for (var i = 0; i < items.length; i++) {
           listEl.appendChild(createCommentNode(items[i]));
         }
       }
 
+      function setStatus(message, type) {
+        statusEl.textContent = message;
+        statusEl.hidden = !message;
+        statusEl.className = type ? "comment-status comment-status-" + type : "comment-status";
+      }
+
       function showUnavailable() {
         form.hidden = true;
+        listEl.hidden = false;
         listEl.textContent = "";
         var msg = document.createElement("p");
         msg.className = "comment-empty";
-        msg.textContent = "Public comments aren't enabled in this environment yet—please use Reply via Email or X above.";
+        msg.textContent = "Public comments aren't enabled in this environment yet.";
         listEl.appendChild(msg);
       }
 
@@ -158,14 +145,12 @@
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        statusEl.textContent = "";
-        statusEl.className = "comment-status";
+        setStatus("", "");
 
         var name = nameInput.value.trim();
         var body = bodyInput.value.trim();
         if (!name || body.length < 2) {
-          statusEl.textContent = "Please enter your name and a comment.";
-          statusEl.classList.add("comment-status-error");
+          setStatus("Please enter your name and a comment.", "error");
           return;
         }
 
@@ -194,30 +179,27 @@
             }
             bodyInput.value = "";
             if (result.data && result.data.pending) {
-              statusEl.textContent = "Thanks! Your comment is awaiting moderation.";
+              setStatus("Thanks! Your comment is awaiting moderation.", "ok");
             } else {
-              statusEl.textContent = "Comment posted.";
+              setStatus("Comment posted.", "ok");
               if (result.data && result.data.comment) {
                 commentsState.unshift(result.data.comment);
                 renderComments(commentsState);
               }
             }
-            statusEl.classList.add("comment-status-ok");
           })
           .catch(function (err) {
-            statusEl.textContent = err.message || "Could not post comment. Please try again.";
-            statusEl.classList.add("comment-status-error");
+            setStatus(err.message || "Could not post comment. Please try again.", "error");
           })
           .finally(function () {
             submitBtn.disabled = false;
-            submitBtn.textContent = "Post Comment";
+            submitBtn.textContent = "Post comment";
           });
       });
     })();
   </script>
   {{- else if $useUtterances -}}
   <div class="comments">
-    <p class="comments-heading">Or leave a public comment below (GitHub account required):</p>
     <div id="utterances_thread"></div>
     <script>
       (function () {
